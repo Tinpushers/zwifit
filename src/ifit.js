@@ -23,6 +23,7 @@ exports.connect = connect;
 exports.disconnect = () => {};
 exports.current = current;
 
+
 /*
  Implementation.
  */
@@ -38,49 +39,27 @@ function connect(callOnDisconnect) {
 	onDeath(cleanUp);
 }
 
-function ensureConnected() {
+function ensureConnected() {	
+
 	if (current.connected) {
+				
+		tmset = true;
+		tm = setTimeout(function () {
+			console.log("iFit: Connection down detected");
+			onClose();			
+		}, 5000);
 		return;
+
 	}
 	if (settings.ip) {
+		tmset = false;
 		console.log('iFit: Connecting...');
 		client.connect(`ws://${settings.ip}/control`);
 	}
-	else if (!scanning) {
-		scanning = true;
-		console.log('iFit: Scanning your network...');
-		find()
-			.then(devices => {
-				devices.unshift({ ip: '127.0.0.1' });
-				devices.unshift({ ip: '127.0.0.1:8080' });
-				if (settings.lastIP) {
-					devices.unshift({ ip: settings.lastIP });
-					settings.lastIP = null;
-				}
-				async.eachLimit(
-					devices,
-					100,
-					async device => {
-						if (await test(device.ip)) {
-							// No error thrown? Then we connected!
-							console.log('IFit: Found ' + device.ip);
-							settings.lastIP = device.ip;
-							client.connect(`ws://${settings.lastIP}/control`);
-							throw new Error('Stop trying to connect to others');
-						}
-					},
-					() => {
-						if (!settings.lastIP) {
-							console.log('iFit: Nothing found. Will try again...');
-						}
-						return scanning = false;
-					});
-			})
-			.catch(err => {
-				console.error('iFit: ' + err);
-				scanning = false;
-			});
-	}
+
+	
+	return;
+	
 }
 
 function onConnectFailed(error) {
@@ -127,9 +106,15 @@ function controlRequested(message) {
 		lastConnection.sendUTF(JSON.stringify(control));
 	}
 
+	
+
 }
 
 function onMessage(message) {
+
+	if (debug) { console.log("message received : " + JSON.stringify(message)); }
+	if (current.connected && tmset) { clearTimeout(tm); }  // if a viable message has been recieved, clear the disconnect timeout
+	
 	let parsed = safeJSONParse(message ? message.utf8Data || message.data : null);
 	if (debug) {
 		console.log('iFit:', parsed);
@@ -140,6 +125,7 @@ function onMessage(message) {
 	// TODO: Parse out the distance traveled so we don't have to calculate it?
 	if (parsed.values) {
 		parsed = parsed.values;
+		
 	}
 	for (let parsedKey in parsed) {
 		if (parsed.hasOwnProperty(parsedKey)) {
@@ -175,6 +161,9 @@ function onMessage(message) {
 	if (Object.keys(changes).length) {
 		events.fire('changeReceived', changes);
 	}
+
+	exports.stuff = changes;
+	
 }
 
 function safeJSONParse(string) {

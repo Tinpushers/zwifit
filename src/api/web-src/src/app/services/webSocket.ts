@@ -22,7 +22,8 @@ export class WebsocketService {
 		speedOffset: 0,
 		speedMultiplier: 1,
 		broadcastRSC: false,
-		broadcastFTMS: true
+		broadcastFTMS: true,
+		broadcastANT: true
 	};
 	public routes:any[] = [];
 	private socket;
