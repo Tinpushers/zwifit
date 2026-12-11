@@ -79,7 +79,9 @@ function loadLibrary() {
 		return true;
 	}
 	try {
-		Ant = require('ant-plus');
+		// The package's main file only exports sensors; the sticks and the
+		// message builders we need for transmitting live in build/ant.
+		Ant = require('ant-plus/build/ant');
 		state.available = true;
 		return true;
 	}
@@ -95,9 +97,18 @@ function connectStick() {
 	for (const Stick of [Ant.GarminStick3, Ant.GarminStick2].filter(Boolean)) {
 		const candidate = new Stick();
 		candidate.on('startup', () => {
+			stick = stick || candidate;
 			state.stickConnected = true;
 			console.log(`ANT+: stick ready (${candidate.maxChannels} channels).`);
-			openChannel();
+			// This runs inside a USB callback, where a thrown error would only
+			// surface as a vague Node-API warning, so catch and log it here.
+			try {
+				openChannel();
+			}
+			catch (err) {
+				state.broadcasting = false;
+				console.error('ANT+: could not open the broadcast channel:', err.stack || err);
+			}
 		});
 		candidate.on('shutdown', () => {
 			console.log('ANT+: stick shut down.');
@@ -133,11 +144,11 @@ function openChannel() {
 		return;
 	}
 	const deviceId = settings.values.antDeviceId;
-	stick.write(Ant.Messages.assignChannel(CHANNEL, 'transmit'));
-	stick.write(Ant.Messages.setDevice(CHANNEL, deviceId, profile.deviceType, TRANSMISSION_TYPE));
-	stick.write(Ant.Messages.setFrequency(CHANNEL, RF_FREQUENCY));
-	stick.write(Ant.Messages.setPeriod(CHANNEL, profile.period));
-	stick.write(Ant.Messages.openChannel(CHANNEL));
+	send(Ant.Messages.assignChannel(CHANNEL, 'transmit'));
+	send(Ant.Messages.setDevice(CHANNEL, deviceId, profile.deviceType, TRANSMISSION_TYPE));
+	send(Ant.Messages.setFrequency(CHANNEL, RF_FREQUENCY));
+	send(Ant.Messages.setPeriod(CHANNEL, profile.period));
+	send(Ant.Messages.openChannel(CHANNEL));
 
 	encoder = createEncoder(settings.values.antProfile, { wheelCircumference: settings.values.wheelCircumference });
 	state.deviceId = deviceId;
@@ -154,8 +165,8 @@ function closeChannel() {
 	}
 	if (stick && state.broadcasting) {
 		try {
-			stick.write(Ant.Messages.closeChannel(CHANNEL));
-			stick.write(Ant.Messages.unassignChannel(CHANNEL));
+			send(Ant.Messages.closeChannel(CHANNEL));
+			send(Ant.Messages.unassignChannel(CHANNEL));
 		}
 		catch (err) {
 			console.error('ANT+:', err.message || err);
@@ -179,5 +190,25 @@ function broadcast() {
 		cadence = stepsPerMinute / 2;
 	}
 	const payload = encoder.next({ kph, cadence }, process.uptime());
-	stick.write(Ant.Messages.broadcastData(CHANNEL, [...payload]));
+	send(Ant.Messages.broadcastData(CHANNEL, [...payload]));
 }
+
+/**
+ * Writes a message to the stick. ant-plus computes the checksum as
+ * (checksum ^ byte) % 0xFF, which turns a true checksum of 0xFF into 0x00,
+ * so the stick would reject about 1 in 256 messages. Recompute it properly.
+ */
+function send(message) {
+	stick.write(fixChecksum(message));
+}
+
+function fixChecksum(message) {
+	let checksum = 0;
+	for (let i = 0; i < message.length - 1; i++) {
+		checksum ^= message[i];
+	}
+	message[message.length - 1] = checksum;
+	return message;
+}
+
+module.exports._private = { fixChecksum };
