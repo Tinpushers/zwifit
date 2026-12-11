@@ -5,6 +5,7 @@
  * ws://<ip>/control that streams values such as { "values": { "KPH": "8.0", "Incline": "2" } }
  * and accepts { "type": "set", "values": { ... } } to change them.
  */
+const net = require('node:net');
 const WebSocket = require('ws');
 const bus = require('../lib/bus');
 const settings = require('../settings');
@@ -15,10 +16,12 @@ const { parseValues, controlMessage } = require('./parse');
 const WATCHED = ['KPH', 'MPH', 'Incline', 'Resistance'];
 
 const RECONNECT_MS = 10 * 1000;
-// If a connected console goes quiet this long, assume the link is dead.
-// An idle console only sends an update every 10 s (and ignores websocket
-// pings after the first), so allow two and a half of those.
-const WATCHDOG_MS = 25 * 1000;
+// An idle console sends one update when we connect and then nothing at all,
+// so silence alone doesn't mean it has gone. After this long without data we
+// check that the console still accepts connections (a switched-off one
+// won't), and only drop the link if it doesn't.
+const WATCHDOG_MS = 10 * 1000;
+const PROBE_TIMEOUT_MS = 4 * 1000;
 const SCAN_TIMEOUT_MS = 5 * 1000;
 
 const state = {
@@ -35,7 +38,7 @@ let retryTimer = null;
 let onDisconnect = null;
 let stopped = false;
 
-module.exports = { state, connect, disconnect };
+module.exports = { state, connect, disconnect, _private: { reachable } };
 
 function connect(disconnectHook) {
 	onDisconnect = disconnectHook || null;
@@ -136,10 +139,36 @@ function sendControl(target) {
 
 function feedWatchdog() {
 	clearTimeout(watchdog);
-	watchdog = setTimeout(() => {
-		console.log('iFit: no data for a while, the connection looks down.');
+	const ws = socket;
+	watchdog = setTimeout(async () => {
+		if (socket !== ws || !state.ip) {
+			return;
+		}
+		const alive = await reachable(state.ip);
+		if (socket !== ws) {
+			return;
+		}
+		if (alive) {
+			feedWatchdog();
+			return;
+		}
+		console.log('iFit: the machine stopped answering, the connection looks down.');
 		drop();
 	}, WATCHDOG_MS);
+}
+
+/** Resolves true if something accepts a TCP connection on the console's port 80. */
+function reachable(ip, port = 80, timeoutMs = PROBE_TIMEOUT_MS) {
+	return new Promise(resolve => {
+		const probe = net.connect({ host: ip, port });
+		const done = ok => {
+			probe.destroy();
+			resolve(ok);
+		};
+		probe.setTimeout(timeoutMs, () => done(false));
+		probe.once('connect', () => done(true));
+		probe.once('error', () => done(false));
+	});
 }
 
 /** Closes the current connection; ensureConnected will reconnect. */
