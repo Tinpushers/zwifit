@@ -58,7 +58,8 @@ if [ -f package-lock.json ]; then
 else
 	npm install --omit=dev --no-audit --no-fund
 fi
-if ! node -e "require('@abandonware/bleno')" >/dev/null 2>&1; then
+# Loading bleno starts Bluetooth and keeps node running, so exit straight after.
+if ! timeout 60 node -e "require('@abandonware/bleno'); process.exit(0)" >/dev/null 2>&1; then
 	warn "The Bluetooth library did not build. Zwifit will run, but apps will not see it over Bluetooth."
 	warn "Check the messages above, then run this installer again."
 fi
