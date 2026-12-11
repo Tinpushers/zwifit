@@ -1,6 +1,6 @@
 # Zwifit
 
-**Use your iFit® treadmill, elliptical or stepper with Zwift, Kinomap and other training apps.**
+**Use your iFit® treadmill, elliptical or stepper (NordicTrack, ProForm and more) with Kinomap, Zwift and other training apps, including automatic incline control.**
 
 Zwifit runs on a Raspberry Pi next to your machine. It reads the speed, incline, cadence and resistance from the machine's iFit console, then broadcasts them in the standard formats that training apps understand:
 
@@ -25,6 +25,26 @@ This is a modernised fork of [dawsontoth/zwifit](https://github.com/dawsontoth/z
 - **A new web UI**, rebuilt without a build step, and **simulator mode** to try everything without a machine.
 - **Current software**: Node.js 22+, maintained Bluetooth and ANT+ libraries, a one-command Pi installer, and a systemd service in place of cron scripts.
 - **Old settings carry over**: an existing `settings.conf` from the original zwifit (or the modified versions) is upgraded automatically.
+
+## Kinomap compatibility
+
+Zwifit makes an iFit treadmill, elliptical or stepper show up in **Kinomap** as a standard Bluetooth fitness machine, so **NordicTrack, ProForm and other iFit machines can be used with Kinomap** even though they don't support it out of the box.
+
+| | Treadmill | Elliptical / cross trainer / stepper |
+| --- | --- | --- |
+| Shows up in Kinomap as | Treadmill (Bluetooth FTMS) | Cross trainer / elliptical (Bluetooth FTMS) |
+| Speed, distance, time | ✅ | ✅ |
+| Cadence | via the RSC or ANT+ footpod options | ✅ |
+| Heart rate (from the machine's chest strap or grips) | ✅ | ✅ |
+| **Automatic incline** as the video goes up and down hills | ✅ including declines, if your machine has them | ✅ |
+| **Automatic resistance** | – | ✅ |
+| Automatic speed (in coaching / training sessions) | ✅ can be switched off | – |
+
+You stay in control: in **Settings → App control** you choose whether Kinomap may change the incline, speed or resistance, set the limits, and can scale the hills (e.g. 50% for gentler climbs). The **debug log** shows each request Kinomap sends and what Zwifit did with it, which makes it easy to see why something isn't moving.
+
+To connect, see [Connecting apps](#connecting-apps). Zwifit works the same way with **Zwift**, and with other apps that support Bluetooth FTMS treadmills or cross trainers.
+
+> Zwifit 1.x's incline control never worked reliably with Kinomap. 2.0 implements the FTMS control point properly (it replies to every request, handles *Request Control*, and supports declines). If you use Kinomap with Zwifit, please [tell us how it went](https://github.com/Tinpushers/zwifit/issues/new).
 
 ## Which machines work?
 
