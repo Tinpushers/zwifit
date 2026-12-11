@@ -4,3 +4,5 @@ node_modules
 *.log
 routes.conf
 settings.conf
+*.img
+*.img.xz

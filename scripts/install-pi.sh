@@ -30,7 +30,7 @@ fi
 say "Installing system packages (Bluetooth, USB and build tools)"
 sudo apt-get update
 sudo apt-get install -y git curl ca-certificates build-essential python3 \
-	bluetooth bluez libbluetooth-dev libudev-dev libusb-1.0-0-dev rfkill
+	bluetooth bluez libbluetooth-dev libudev-dev libusb-1.0-0-dev rfkill net-tools
 
 current_node_major() {
 	command -v node >/dev/null 2>&1 && node -p 'process.versions.node.split(".")[0]' || echo 0
