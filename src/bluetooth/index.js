@@ -1,3 +1,5 @@
+const DEBUG = false;
+
 let bleno = require('bleno'),
 	os = require('os'),
 	onDeath = require('death'),
@@ -26,15 +28,18 @@ let updateFPS = 5,
 		mph: 0,
 		kph: 0,
 		incline: 0,
-		cadence: 0
+		cadence: 0,
+		resistance: 0
 	},
 	ramps = {
 		hr: 0,
 		mph: 0,
 		kph: 0,
 		incline: 0,
+		resistance: 0,
 		cadence: 0
 	},
+	
 	services = [
 		rscService,
 		treadmillService
@@ -79,14 +84,14 @@ function onStateChanged(state) {
 
 function onAccepted(clientAddress) {
 	if (current.clients.indexOf(clientAddress) === -1) {
-		console.log("Connected to Zwift", clientAddress);
+		console.log("Connected to FTMS", clientAddress);
 		current.clients.push(clientAddress);
 	}
 }
 
 function onDisconnected(clientAddress) {
 	if (current.clients.indexOf(clientAddress) >= 0) {
-		console.log("Disconnceted from Zwift", clientAddress);
+		console.log("Disconnected from FTMS", clientAddress);
 		current.clients.splice(current.clients.indexOf(clientAddress), 1);
 	}
 }
@@ -100,6 +105,7 @@ function onAdvertisingStarted(error) {
 }
 
 function onChangeReceived(data) {
+	
 	if (data.hr !== undefined) {
 		current.hr = data.hr;
 	}
@@ -110,12 +116,19 @@ function onChangeReceived(data) {
 	if (data.kph !== undefined) {
 		current.mph = data.kph / 1.609344;
 		current.kph = data.kph;
+
+		if (DEBUG) { current.kph = 10; }
 	}
 	if (data.cadence !== undefined) {
 		current.cadence = data.cadence;
+
+		if (DEBUG) { current.cadence = 50; current.RPM = 50; }
 	}
-	if (data.incline !== undefined) {
-		current.incline = data.incline;
+	if (data.incline !== undefined) {		
+		current.incline = data.incline;		
+	}	
+	if (data.resistance !== undefined) {		
+		current.resistance = data.resistance;
 	}
 }
 
@@ -126,6 +139,8 @@ function emitUpdates() {
 		hr = rampCurrentValue('hr'),
 		cadence = rampCurrentValue('cadence'),
 		incline = rampCurrentValue('incline');
+		resistance = rampCurrentValue('resistance');
+		if (DEBUG) {kph = 10;}
 	if (rscService && rscService.measurement.updateValueCallback) {
 		rscService.measurement.updateValueCallback(rscCalculator.calculateBuffer({
 			kph: kph,
@@ -136,7 +151,9 @@ function emitUpdates() {
 		treadmillService.measurement.updateValueCallback(treadmillCalculator.calculateBuffer({
 			kph: kph,
 			hr: hr,
-			incline: incline
+			incline: incline,
+			cadence: cadence,
+			resistance: resistance
 		}));
 	}
 }

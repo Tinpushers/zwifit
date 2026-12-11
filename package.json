@@ -13,8 +13,9 @@
   },
   "license": "MIT",
   "dependencies": {
+    "ant-plus": "^0.1.24",
     "async": "^3.0.0",
-    "bleno": "npm:@abandonware/bleno@^0.5.1-1",
+    "bleno": "npm:@abandonware/bleno@^0.5.1-4",
     "bluetooth-hci-socket": "npm:@abandonware/bluetooth-hci-socket@^0.5.3-4",
     "death": "^1.1.0",
     "express": "^4.17.0",

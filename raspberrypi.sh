@@ -1,12 +1,9 @@
 #!/bin/bash
-
-cd `dirname $0`
-sudo -u pi SHUTDOWN_ONDISCONNECT=1 npm start
-
+cd /home/pi/zwifit/
+sudo -u pi npm start SHUTDOWN_ONDISCONNECT=1
 code=$?
 if [ "$code" = "99" ]; then
-  /sbin/poweroff
+ /sbin/reboot
 else
   echo "ReturnCode: $code"
 fi
-

@@ -11,7 +11,9 @@ exports.calculateBuffer = calculateBuffer;
 function calculateBuffer(args) {
 	let kph = args.kph,
 		hr = args.hr,
-		incline = args.incline;
+		cadence = args.cadence,
+		resistance = args.resistance,
+		incline = args.incline * 10;
 
 	let kilometersPerHour = kph,
 		kilometersPerHourRounded = Math.round(kilometersPerHour * 100),
@@ -19,30 +21,38 @@ function calculateBuffer(args) {
 		degrees = incline ? (Math.atan(incline / 100) * 180 / Math.PI) : 0,
 		degreesRounded = Math.round(degrees * 10),
 		flags = {
-			InstantaneousSpeed: false,
+			InstantaneousSpeed: false,  // false (present) / true (not present)
 			AverageSpeedPresent: false,
 			TotalDistancePresent: false,
-			InclinationAndRampAngleSettingPresent: true,
+			StepCountPresent: true,
+			StrideCountPresent: false,
 			ElevationGainPresent: false,
-			InstantaneousPacePresent: false,
-			AveragePacePresent: false,
+			InclinationAndRampAngle: true,
+			ResistanceLevel: true,
+			InstantaneousPower: false,
+			AveragePowerPresent: false,
 			ExpendedEnergyPresent: false,
 			HeartRatePresent: !!hr,
 			MetabolicEquivalentPresent: false,
 			ElapsedTimePresent: false,
 			RemainingTimePresent: false,
-			ForceOnBeltAndPowerOutputPresent: false,
-			ReservedForFutureUse1: false,
-			ReservedForFutureUse2: false,
-			ReservedForFutureUse3: false
+			MovementDirection: false  // false (forward) / true (backward)
 		};
 
+	
 	let buffer = utils
 		.bufferHelper()
 		.write(16, utils.convertFlags(flags))
-		.write(16, kilometersPerHourRounded)
-		.write(16, inclineRounded, true)
-		.write(16, degreesRounded, true);
+		.write(8, 0) // not used
+		.write(16, kilometersPerHourRounded) // instantaneous speed		
+		.write(16, cadence) // rpm/cadence
+		.write(16, 0xFFFF) // steps per minute (cadence) use 0xFFFF if not present
+		.write(16, incline) // inclination
+		.write(16, incline) // ramp angle  use 0x7FFF if ramp angle cannot be calculated
+		.write(16, resistance); // resistance level
+
+
+	
 
 	if (hr) {
 		buffer.write(8, hr);

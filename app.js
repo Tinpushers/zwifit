@@ -5,14 +5,22 @@ const settings = require('./src/settings');
 oneTime.setup(() => {
 
 	let api = require('./src/api'),
-		bluetooth = require('./src/bluetooth'),
+		bluetooth = require('./src/bluetooth'),	
+		
 		onDeath = require('death');
+
+	
 
 	/*
 	 Initialization.
 	 */
 	bluetooth.start();
+	if (settings.broadcastANT) {
+		require('./src/ant/start.js');
+	}
+	
 	let ifit = undefined;
+	
 	if (settings.ble) {
 		ifit = require('./src/ble/ifit');
 	} else {

@@ -1,9 +1,9 @@
-let util = require('util'),
+let util = require('util');
 	bleno = require('bleno');
 
 function TreadmillDataCharacteristic() {
 	TreadmillDataCharacteristic.super_.call(this, {
-		uuid: '2ACD',
+		uuid: '2ACE',
 		properties: ['notify'],
 		value: null,
 		descriptors: []
