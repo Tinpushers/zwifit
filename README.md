@@ -55,14 +55,14 @@ Zwifit talks to the machine's iFit console in one of two ways. **Which one your 
 | ProForm Hybrid Trainer | Bluetooth pairing fails ("checksum invalid") | [zwifit #18](https://github.com/dawsontoth/zwifit/issues/18) |
 | Newer NordicTrack (Android console) | Pairing never starts | [zwifit #36](https://github.com/dawsontoth/zwifit/issues/36) |
 
-**Got it working (or not) on your machine?** Please [open an issue](../../issues/new/choose) with the brand, model, year, connection type and console firmware version, and we'll add it to these tables.
+**Got it working (or not) on your machine?** Please [open an issue](https://github.com/Tinpushers/zwifit/issues/new) with the brand, model, year, connection type and console firmware version, and we'll add it to these tables.
 
 ## Quick start (Raspberry Pi)
 
 On a Raspberry Pi 3, 4, 5 or Zero 2 W running Raspberry Pi OS (Bookworm or newer), run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/GITHUB_OWNER/zwifit/main/scripts/install-pi.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Tinpushers/zwifit/main/scripts/install-pi.sh | bash
 ```
 
 Then open **http://zwifit.local:1337** (or `http://<your-pi's-hostname>.local:1337`) and go to **Settings**. The [step-by-step guide](docs/INSTALL.md) explains every step, including setting up the Pi.
@@ -74,7 +74,7 @@ You need Node.js 22 or newer, git, and the Bluetooth/USB build dependencies:
 
 ```bash
 sudo apt-get install -y git build-essential bluetooth bluez libbluetooth-dev libudev-dev libusb-1.0-0-dev
-git clone https://github.com/GITHUB_OWNER/zwifit.git
+git clone https://github.com/Tinpushers/zwifit.git
 cd zwifit
 npm install
 sudo systemctl disable --now bluetooth        # Zwifit drives the Bluetooth chip itself
@@ -164,7 +164,7 @@ node app.js --debug  # start with the debug log on
 - `src/api/`: web server and socket.io API
 - `web/`: the web UI (plain HTML, CSS and JavaScript)
 
-The original modified Pi images are kept for reference on the `original/treadmill` and `original/stepper` branches.
+The original modified Pi images are kept for reference on the `original/treadmill` and `original/stepper` branches, and the 2023 control point version is on `master`.
 
 ## Credits and licence
 

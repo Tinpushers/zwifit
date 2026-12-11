@@ -33,5 +33,13 @@
     "@abandonware/bluetooth-hci-socket": true,
     "@abandonware/noble": true,
     "usb": true
+  },
+  "homepage": "https://github.com/Tinpushers/zwifit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tinpushers/zwifit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Tinpushers/zwifit/issues"
   }
 }

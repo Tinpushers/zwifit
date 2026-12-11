@@ -70,7 +70,7 @@ You're in when you see something like `pi@zwifit:~ $`.
 Copy this whole line, paste it into the SSH window (right-click pastes in PowerShell; Cmd+V on a Mac), and press Enter:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/GITHUB_OWNER/zwifit/main/scripts/install-pi.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Tinpushers/zwifit/main/scripts/install-pi.sh | bash
 ```
 
 It will ask for your Pi password once, then get on with it. **It takes 10–20 minutes**, mostly installing software. Lots of text will scroll past; that's fine.
@@ -168,7 +168,7 @@ SSH in (step 3) and run the install line from step 4 again. It updates Zwifit an
 - **The app can't find Zwifit:** check the **Apps** chip on the dashboard. If it says *unavailable*, run the install line again and look for warnings near the end.
 - **The incline doesn't move when Kinomap/Zwift asks:** turn on **Settings → Troubleshooting → Debug log**. A live panel on the dashboard shows each request from the app and what Zwifit did with it. Check **App control** is on and the min/max incline suit your machine.
 - **See what Zwifit is doing:** SSH in and run `journalctl -u zwifit -f` (Ctrl+C to stop).
-- **Still stuck?** [Open an issue](../../../issues/new/choose) with your machine's brand, model and year, and attach the debug log (Debug log page → **Download**).
+- **Still stuck?** [Open an issue](https://github.com/Tinpushers/zwifit/issues/new) with your machine's brand, model and year, and attach the debug log (Debug log page → **Download**).
 
 ## Removing Zwifit
 

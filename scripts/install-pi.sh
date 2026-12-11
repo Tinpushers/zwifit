@@ -4,13 +4,13 @@
 #
 # Run this on the Pi, as your normal user (not with sudo):
 #
-#   curl -fsSL https://raw.githubusercontent.com/GITHUB_OWNER/zwifit/main/scripts/install-pi.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Tinpushers/zwifit/main/scripts/install-pi.sh | bash
 #
 # It is safe to run again: it updates Zwifit and leaves your settings alone.
 #
 set -euo pipefail
 
-REPO_URL="${ZWIFIT_REPO:-https://github.com/GITHUB_OWNER/zwifit.git}"
+REPO_URL="${ZWIFIT_REPO:-https://github.com/Tinpushers/zwifit.git}"
 BRANCH="${ZWIFIT_BRANCH:-main}"
 INSTALL_DIR="${ZWIFIT_DIR:-$HOME/zwifit}"
 NODE_MAJOR=22
