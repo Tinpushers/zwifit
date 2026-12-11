@@ -632,7 +632,8 @@
 								${field.number('resistanceMax', 'Max resistance')}
 								${field.number('resistanceStep', 'Resistance step', '', 'step="any" min="0.1"')}
 								${field.number('resistanceScale', 'Resistance scale (%)', 'Scales the resistance apps ask for.', 'step="5" min="5" data-percent')}
-							</div>`
+							</div>
+							${field.toggle('inclineFromResistance', 'Move the incline with the resistance', 'Kinomap only changes the resistance on cross trainers. Turn this on to move the ramp too: the lowest resistance gives your min incline and the highest gives your max incline. Needs "Let apps change the incline" on.')}`
 						: `
 							${field.toggle('controlSpeed', 'Let apps change the speed', 'Turn this off if you want to stay in charge of the belt speed.')}
 							<div class="row">

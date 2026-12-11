@@ -350,7 +350,15 @@ function handleControlPoint(data) {
 			}
 			const resistance = snap(req.resistance * s.resistanceScale, s.resistanceMin, s.resistanceMax, s.resistanceStep);
 			console.log(`Bluetooth: app requested resistance ${req.resistance}, setting ${resistance}.`);
-			requestControl({ resistance });
+			const target = { resistance };
+			const incline = inclineForResistance(resistance);
+			if (incline !== null && incline !== lastMappedIncline) {
+				// Only move the ramp when the mapped incline actually changes.
+				lastMappedIncline = incline;
+				target.incline = incline;
+				debug.log('bluetooth', `Incline follows resistance: ${resistance} → ${incline}%`);
+			}
+			requestControl(target);
 			return respond(ftms.RESULT.success, ftms.status(ftms.STATUS.targetResistanceChanged, resistance));
 		}
 
@@ -358,6 +366,23 @@ function handleControlPoint(data) {
 			return respond(ftms.RESULT.notSupported);
 	}
 }
+
+/**
+ * With "incline follows resistance" on, maps a resistance level onto the
+ * incline range: the lowest resistance gives the lowest incline and the
+ * highest gives the highest. Returns null when the setting is off.
+ */
+function inclineForResistance(resistance) {
+	const s = settings.values;
+	if (!s.inclineFromResistance || !s.controlIncline || !settings.isCrossTrainer()) {
+		return null;
+	}
+	const span = s.resistanceMax - s.resistanceMin;
+	const fraction = span > 0 ? (resistance - s.resistanceMin) / span : 0;
+	return snap(s.inclineMin + fraction * (s.inclineMax - s.inclineMin), s.inclineMin, s.inclineMax, s.inclineStep);
+}
+
+let lastMappedIncline = null;
 
 function requestControl(target) {
 	bus.emit('controlRequested', target);

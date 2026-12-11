@@ -83,3 +83,26 @@ test('speed is kept within the speed limits', () => {
 	write(0x02, 0xD0, 0x07);           // 20.00 km/h
 	assert.deepStrictEqual(requests, [{ kph: 16 }]);
 });
+
+test('cross trainers can move the incline with the resistance', () => {
+	Object.assign(settings.values, {
+		machineType: 'crossTrainer', inclineFromResistance: true,
+		resistanceMin: 0, resistanceMax: 24, inclineMin: 0, inclineMax: 12, inclineStep: 1
+	});
+	write(0x04, 120);                  // resistance 12.0 -> halfway -> incline 6
+	write(0x04, 120);                  // same again: the ramp isn't moved again
+	write(0x04, 240);                  // resistance 24.0 -> top -> incline 12
+	write(0x04, 0);                    // resistance 0 -> bottom -> incline 0
+	assert.deepStrictEqual(requests, [
+		{ resistance: 12, incline: 6 },
+		{ resistance: 12 },
+		{ resistance: 24, incline: 12 },
+		{ resistance: 0, incline: 0 }
+	]);
+});
+
+test('incline follows resistance only when switched on', () => {
+	Object.assign(settings.values, { machineType: 'crossTrainer', resistanceMin: 0, resistanceMax: 24 });
+	write(0x04, 120);
+	assert.deepStrictEqual(requests, [{ resistance: 12 }]);
+});

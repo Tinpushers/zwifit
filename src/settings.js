@@ -60,6 +60,9 @@ const DEFAULTS = Object.freeze({
 	// Scale applied to incoming requests, e.g. 0.5 to ride a route's hills at half height.
 	inclineScale: 1,
 	resistanceScale: 1,
+	// Cross trainers: Kinomap only sends resistance, so optionally move the
+	// incline too, mapping the resistance range onto the incline range.
+	inclineFromResistance: false,
 	// Speed limits for apps (km/h).
 	speedMin: 0,
 	speedMax: 20,
