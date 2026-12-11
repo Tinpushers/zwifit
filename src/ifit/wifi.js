@@ -16,7 +16,9 @@ const WATCHED = ['KPH', 'MPH', 'Incline', 'Resistance'];
 
 const RECONNECT_MS = 10 * 1000;
 // If a connected console goes quiet this long, assume the link is dead.
-const WATCHDOG_MS = 5 * 1000;
+// An idle console only sends an update every 10 s (and ignores websocket
+// pings after the first), so allow two and a half of those.
+const WATCHDOG_MS = 25 * 1000;
 const SCAN_TIMEOUT_MS = 5 * 1000;
 
 const state = {
